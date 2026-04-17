@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Clock with Alarm</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #111;
+        color: #fff;
+        transition: 0.3s;
+    }
+
+    .light {
+        background: #f4f4f4;
+        color: #000;
+    }
+
+    .clock {
+        font-size: 60px;
+        margin-top: 50px;
+    }
+
+    .date {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    input, button {
+        padding: 10px;
+        margin: 5px;
+        font-size: 16px;
+    }
+
+    .alarm-list {
+        margin-top: 20px;
+    }
+
+    .alarm-item {
+        margin: 5px;
+    }
+</style>
+</head>
+<body>
+
+<h1>⏰ Digital Clock with Alarm</h1>
+
+<div class="clock" id="clock">00:00:00</div>
+<div class="date" id="date"></div>
+
+<button onclick="toggleFormat()">Toggle 12/24 Hour</button>
+<button onclick="toggleTheme()">Toggle Theme</button>
+
+<h2>Set Alarm</h2>
+<input type="time" id="alarmTime">
+<button onclick="setAlarm()">Add Alarm</button>
+
+<div class="alarm-list" id="alarmList"></div>
+
+<audio id="alarmSound">
+    <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3">
+</audio>
+
+<br><br>
+<button onclick="stopAlarm()">Stop Alarm</button>
+<button onclick="snoozeAlarm()">Snooze (5 min)</button>
+
+<script>
+let is24Hour = true;
+let alarms = [];
+let snoozeTime = null;
+
+function updateClock() {
+    const now = new Date();
+
+    let hours = now.getHours();
+    let minutes = now.getMinutes();
+    let seconds = now.getSeconds();
+
+    let session = "";
+
+    if (!is24Hour) {
+        session = hours >= 12 ? "PM" : "AM";
+        hours = hours % 12 || 12;
+    }
+
+    hours = String(hours).padStart(2, '0');
+    minutes = String(minutes).padStart(2, '0');
+    seconds = String(seconds).padStart(2, '0');
+
+    document.getElementById("clock").innerText =
+        `${hours}:${minutes}:${seconds} ${session}`;
+
+    document.getElementById("date").innerText =
+        now.toDateString();
+
+    checkAlarm(hours + ":" + minutes);
+}
+
+setInterval(updateClock, 1000);
+
+function toggleFormat() {
+    is24Hour = !is24Hour;
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+function setAlarm() {
+    const time = document.getElementById("alarmTime").value;
+    if (!time) return alert("Select a valid time!");
+
+    alarms.push(time);
+    displayAlarms();
+}
+
+function displayAlarms() {
+    const list = document.getElementById("alarmList");
+    list.innerHTML = "";
+
+    alarms.forEach((alarm, index) => {
+        const div = document.createElement("div");
+        div.className = "alarm-item";
+        div.innerHTML = `
+            ${alarm}
+            <button onclick="removeAlarm(${index})">Delete</button>
+        `;
+        list.appendChild(div);
+    });
+}
+
+function removeAlarm(index) {
+    alarms.splice(index, 1);
+    displayAlarms();
+}
+
+function checkAlarm(currentTime) {
+    const sound = document.getElementById("alarmSound");
+
+    if (alarms.includes(currentTime) || currentTime === snoozeTime) {
+        sound.play();
+    }
+}
+
+function stopAlarm() {
+    const sound = document.getElementById("alarmSound");
+    sound.pause();
+    sound.currentTime = 0;
+}
+
+function snoozeAlarm() {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() + 5);
+
+    let h = String(now.getHours()).padStart(2, '0');
+    let m = String(now.getMinutes()).padStart(2, '0');
+
+    snoozeTime = `${h}:${m}`;
+    stopAlarm();
+    alert("Snoozed for 5 minutes!");
+}
+</script>
+
+</body>
+</html>
